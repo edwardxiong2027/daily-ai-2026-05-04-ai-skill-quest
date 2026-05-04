@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Skill Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Azeret+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --bg-2: #081121;
+      --panel: rgba(9, 18, 36, 0.82);
+      --panel-2: rgba(13, 23, 44, 0.9);
+      --line: rgba(159, 181, 255, 0.16);
+      --line-strong: rgba(115, 163, 255, 0.34);
+      --text: #f8fbff;
+      --muted: #97a9cc;
+      --blue: #61a5ff;
+      --purple: #8b7cff;
+      --cyan: #67e8f9;
+      --green: #36d399;
+      --gold: #f7bf65;
+      --red: #fb7185;
+      --shadow: 0 28px 90px rgba(3, 10, 26, 0.45);
+      --grad: linear-gradient(135deg, #61a5ff 0%, #8b7cff 45%, #67e8f9 100%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(97,165,255,0.18), transparent 24%),
+        radial-gradient(circle at 90% 10%, rgba(139,124,255,0.16), transparent 22%),
+        radial-gradient(circle at 50% 100%, rgba(103,232,249,0.10), transparent 26%),
+        linear-gradient(180deg, var(--bg) 0%, #07101d 50%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+    .glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .glow::before, .glow::after {
+      content: '';
+      position: absolute;
+      width: 48vw;
+      height: 48vw;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+    }
+    .glow::before {
+      top: -12vw;
+      left: -8vw;
+      background: radial-gradient(circle, rgba(97,165,255,0.28) 0%, rgba(97,165,255,0) 70%);
+    }
+    .glow::after {
+      right: -12vw;
+      top: 18vh;
+      background: radial-gradient(circle, rgba(139,124,255,0.22) 0%, rgba(139,124,255,0) 70%);
+    }
+    .page {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 72px;
+    }
+    .hero {
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(103,232,249,0.12), transparent 30%);
+      z-index: -1;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .eyebrow, .chip, .pill, .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      color: #d7e4ff;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .eyebrow {
+      margin-bottom: 14px;
+      background: rgba(97,165,255,0.10);
+      border-color: rgba(97,165,255,0.28);
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      max-width: 780px;
+      background: linear-gradient(135deg, #fff 0%, #d8e4ff 45%, #91a6cf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 760px;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin: 18px 0 0;
+    }
+    .hero-chips, .hero-stats, .source-pills, .skill-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-chips { margin-top: 20px; }
+    .hero-stats { margin-top: 24px; }
+    .stat {
+      min-width: 130px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px 16px;
+    }
+    .stat .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+    .stat .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .panel h2, .panel h3 {
+      margin: 0 0 8px;
+      letter-spacing: -0.03em;
+    }
+    .panel p.small, .small {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .role-grid, .answer-grid, .trend-grid, .source-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .role-grid { grid-template-columns: repeat(3, 1fr); margin-top: 18px; }
+    .answer-grid { grid-template-columns: repeat(2, 1fr); margin-top: 16px; }
+    .trend-grid, .source-grid { margin-top: 16px; }
+    .role-card, .answer-btn, .trend-card, .source-card, .badge-card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      transition: 0.22s ease;
+    }
+    .role-card {
+      cursor: pointer;
+      min-height: 132px;
+    }
+    .role-card.active, .role-card:hover,
+    .answer-btn:hover, .answer-btn:focus-visible,
+    .trend-card:hover, .source-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: 0 14px 40px rgba(19, 38, 82, 0.28);
+    }
+    .role-card.active {
+      background: linear-gradient(180deg, rgba(97,165,255,0.14), rgba(139,124,255,0.10));
+    }
+    .role-title, .trend-title, .source-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .mono {
+      font-family: 'Azeret Mono', monospace;
+      color: #c7d5f6;
+      font-size: 0.78rem;
+    }
+    .question-card {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      border: 1px solid var(--line);
+    }
+    .progress-bar {
+      height: 12px;
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad);
+      transition: width 0.25s ease;
+    }
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .question-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+    .answer-btn {
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+    }
+    .answer-btn.correct { border-color: rgba(54,211,153,0.55); background: rgba(54,211,153,0.12); }
+    .answer-btn.wrong { border-color: rgba(251,113,133,0.55); background: rgba(251,113,133,0.12); }
+    .feedback {
+      margin-top: 14px;
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback strong { color: #fff; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    button.primary, button.secondary {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.22s ease;
+    }
+    button.primary {
+      background: var(--grad);
+      color: #06111f;
+    }
+    button.secondary {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    button.primary:hover, button.secondary:hover { transform: translateY(-1px); }
+    .badge-list, .skill-pills { margin-top: 14px; }
+    .badge-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .badge-card.locked { opacity: 0.45; }
+    .badge-card.unlocked {
+      background: linear-gradient(180deg, rgba(97,165,255,0.14), rgba(103,232,249,0.10));
+      border-color: rgba(103,232,249,0.34);
+    }
+    .summary {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(103,232,249,0.24);
+      background: rgba(103,232,249,0.08);
+      display: none;
+    }
+    .summary.show { display: block; }
+    .source-card a {
+      color: #cfe1ff;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(207,225,255,0.2);
+    }
+    .source-card a:hover { border-bottom-color: rgba(207,225,255,0.6); }
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 18px, 1180px); }
+      .hero, .panel { padding: 18px; border-radius: 22px; }
+      .role-grid, .answer-grid, .badge-list { grid-template-columns: 1fr; }
+      .hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow">One-time bonus ship • gamified AI learning</div>
+          <h1>AI Skill Quest</h1>
+          <p>
+            A fast, fun learning game for normal people who want to understand what matters in AI right now:
+            workplace agents, safer automation, open-source momentum, model shifts, and the real skills worth learning.
+          </p>
+          <div class="hero-chips">
+            <span class="chip">AI Learning Game</span>
+            <span class="chip">Trend Quiz</span>
+            <span class="chip">Skill Builder</span>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><div class="value" id="xpStat">0 XP</div><div class="label">Experience</div></div>
+            <div class="stat"><div class="value" id="streakStat">0</div><div class="label">Streak</div></div>
+            <div class="stat"><div class="value" id="levelStat">Rookie</div><div class="label">Rank</div></div>
+            <div class="stat"><div class="value" id="livesStat">3 ♥</div><div class="label">Lives</div></div>
+          </div>
+        </div>
+        <div class="panel" style="max-width: 320px; padding: 18px;">
+          <h3>Your mission</h3>
+          <p class="small">Pick a role, clear 8 rounds, unlock badges, and leave with an actually useful map of AI trends + skills.</p>
+          <div class="skill-pills">
+            <span class="skill-pill">Agents</span>
+            <span class="skill-pill">Prompt Safety</span>
+            <span class="skill-pill">Open Source</span>
+            <span class="skill-pill">Workflow Design</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <h2>Choose your playstyle</h2>
+        <p class="small">The questions stay the same, but your skill recommendations change based on whether you want to learn AI as a student, founder, or builder.</p>
+        <div class="role-grid" id="roleGrid"></div>
+
+        <div class="question-card">
+          <div class="question-meta">
+            <span class="pill" id="roundPill">Round 1 of 8</span>
+            <span class="pill" id="difficultyPill">Warm-up</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="question-title" id="questionTitle">Loading question…</div>
+          <p class="small" id="questionContext"></p>
+          <div class="answer-grid" id="answerGrid"></div>
+          <div class="feedback" id="feedbackBox"></div>
+          <div class="controls">
+            <button class="primary" id="nextBtn" disabled>Next challenge</button>
+            <button class="secondary" id="restartBtn">Restart run</button>
+          </div>
+          <div class="summary" id="summaryBox"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Unlocked badges</h2>
+        <p class="small">Answer accurately to earn badges that represent real AI literacy areas.</p>
+        <div class="badge-list" id="badgeList"></div>
+
+        <h3 style="margin-top: 24px;">Today’s trend cards</h3>
+        <p class="small">Tiny explainers tied to the latest AI moves shaping what normal people should learn next.</p>
+        <div class="trend-grid" id="trendGrid"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 18px;">
+      <h2>Source deck</h2>
+      <p class="small">Every trend in the game is grounded in recent source material used during this build.</p>
+      <div class="source-pills">
+        <span class="chip">Workspace Agents</span>
+        <span class="chip">Enterprise Skills</span>
+        <span class="chip">Copilot Model Shifts</span>
+        <span class="chip">Open-Source Scale</span>
+      </div>
+      <div class="source-grid" id="sourceGrid"></div>
+      <div class="footer-note">This is a browser-native MVP: no login, no tracking, no backend — just a playable AI trend quest.</div>
+    </section>
+  </main>
+
+  <script>
+    const roles = [
+      {
+        id: 'student',
+        title: 'Student Explorer',
+        note: 'Best if you want a roadmap for learning AI without getting overwhelmed.',
+        rewards: ['Prompt basics', 'AI vocabulary', 'project ideas']
+      },
+      {
+        id: 'founder',
+        title: 'Founder Scout',
+        note: 'Best if you want to spot product opportunities and understand where business adoption is going.',
+        rewards: ['workflow ideas', 'automation lenses', 'market signals']
+      },
+      {
+        id: 'builder',
+        title: 'Builder Operator',
+        note: 'Best if you want to ship tools, agents, and small products fast.',
+        rewards: ['agent patterns', 'safety habits', 'technical stack ideas']
+      }
+    ];
+
+    const badges = [
+      { id: 'agent-eye', name: 'Agent Eye', desc: 'You spotted what makes modern AI agents useful.' },
+      { id: 'shield-mind', name: 'Shield Mind', desc: 'You understand why guardrails and prompt-injection defense matter.' },
+      { id: 'open-source-scout', name: 'Open-Source Scout', desc: 'You understand the practical rise of open models.' },
+      { id: 'workflow-captain', name: 'Workflow Captain', desc: 'You can map AI into real work instead of vague hype.' }
+    ];
+
+    const questions = [
+      {
+        round: 1,
+        difficulty: 'Warm-up',
+        badge: 'agent-eye',
+        title: 'What changed with OpenAI workspace agents?',
+        context: 'OpenAI says teams can create shared agents that handle complex and long-running workflows in the cloud.',
+        choices: [
+          'They are shared team agents that keep working across tools and workflows, even when you are offline.',
+          'They are just prettier chat themes for ChatGPT.',
+          'They only work for image generation.',
+          'They replaced all GPTs immediately.'
+        ],
+        correct: 0,
+        explain: 'Correct. The big shift is from one-off chat to shared, persistent workflow automation that can run in the background.',
+        skillTip: 'Learn workflow decomposition: break work into inputs, tools, approvals, and outputs.'
+      },
+      {
+        round: 2,
+        difficulty: 'Core skill',
+        badge: 'shield-mind',
+        title: 'Why do prompt-injection safeguards matter for agents?',
+        context: 'OpenAI specifically highlights safeguards for misleading external content.',
+        choices: [
+          'Because agents touching tools, files, and the web can be tricked into unsafe actions without guardrails.',
+          'Because prompt injection only makes writing slower.',
+          'Because safety is only relevant for social media bots.',
+          'Because prompts never interact with real systems.'
+        ],
+        correct: 0,
+        explain: 'Correct. Once an AI can take actions, safety becomes operational, not theoretical.',
+        skillTip: 'Practice “least privilege” thinking: give agents only the minimum permissions they need.'
+      },
+      {
+        round: 3,
+        difficulty: 'Trend scan',
+        badge: 'workflow-captain',
+        title: 'What should Copilot users learn from GitHub’s GPT-5.2 deprecation notice?',
+        context: 'GitHub says GPT-5.2 and GPT-5.2-Codex are being deprecated across most Copilot experiences on June 1, 2026.',
+        choices: [
+          'AI workflows are stable forever, so model choice does not matter.',
+          'Model migration is now part of AI literacy: tools and defaults change, so teams need upgrade habits.',
+          'You should stop using Copilot entirely.',
+          'Open-source models disappeared.'
+        ],
+        correct: 1,
+        explain: 'Exactly. One underrated AI skill is adapting when model options, pricing, or defaults change inside your tools.',
+        skillTip: 'Track model changes in the tools you use weekly — don’t build habits around a disappearing default.'
+      },
+      {
+        round: 4,
+        difficulty: 'Open-source bonus',
+        badge: 'open-source-scout',
+        title: 'What is the biggest lesson from Hugging Face’s Spring 2026 open-source report?',
+        context: 'Hugging Face reports 13M users, 2M+ public models, and 500k+ public datasets, with small/deployable models and independent builders rising fast.',
+        choices: [
+          'Only giant labs matter now.',
+          'Open source is too small to care about.',
+          'Practical AI is shifting toward reusable, deployable models and active builders — not just blockbuster labs.',
+          'No one downloads smaller models.'
+        ],
+        correct: 2,
+        explain: 'Right. The practical center of gravity is shifting toward deployable models, reuse, and independent builders.',
+        skillTip: 'Learn to compare tools by cost, latency, and deployability — not just benchmark hype.'
+      },
+      {
+        round: 5,
+        difficulty: 'Boss round',
+        badge: 'open-source-scout',
+        title: 'If normal people want to “learn AI” in 2026, what should they focus on first?',
+        context: 'Today’s winning pattern is not memorizing every model name — it is understanding how to use AI in workflows safely and effectively.',
+        choices: [
+          'Collect every AI news headline without building anything.',
+          'Memorize parameter counts of large models.',
+          'Learn prompting, workflow design, source checking, and small project building.',
+          'Wait until AI becomes perfect.'
+        ],
+        correct: 2,
+        explain: 'Yes. Useful AI literacy is practical: prompting, verifying, building, and knowing where AI fits into real work.',
+        skillTip: 'A tiny project teaches more than ten trend threads.'
+      },
+      {
+        round: 6,
+        difficulty: 'Workplace skills',
+        badge: 'workflow-captain',
+        title: 'Why is Anthropic putting Claude into Word and other workplace tools interesting?',
+        context: 'The Word add-in is aimed at document-heavy work and shows edits as tracked changes.',
+        choices: [
+          'It means workplace AI is moving into existing software, not just standalone chat tabs.',
+          'It proves AI is only for writers.',
+          'It means documents no longer need human review.',
+          'It only matters for gaming companies.'
+        ],
+        correct: 0,
+        explain: 'Exactly. A huge trend is AI getting embedded into the tools people already use every day.',
+        skillTip: 'Learn AI where work already happens: docs, spreadsheets, inboxes, repos, and dashboards.'
+      },
+      {
+        round: 7,
+        difficulty: 'Operator instinct',
+        badge: 'agent-eye',
+        title: 'When should you use an agent instead of a normal chat prompt?',
+        context: 'Agents shine when a task has multiple steps, tool use, approvals, or repeated background work.',
+        choices: [
+          'When the job is long-running, multi-step, and tool-connected.',
+          'Only when the UI looks futuristic.',
+          'For every possible question, even tiny ones.',
+          'Never — agents are only hype.'
+        ],
+        correct: 0,
+        explain: 'Correct. The key distinction is workflow complexity, not just novelty.',
+        skillTip: 'Ask: does this task need memory, tools, approvals, or automation? If yes, an agent may fit.'
+      },
+      {
+        round: 8,
+        difficulty: 'Final quest',
+        badge: 'shield-mind',
+        title: 'What habit best separates good AI users from overwhelmed ones?',
+        context: 'The AI space changes fast, but good users build repeatable habits instead of chasing every announcement.',
+        choices: [
+          'They use AI only when a trend goes viral.',
+          'They build small experiments, verify outputs, and keep a personal skill stack.',
+          'They trust every answer immediately.',
+          'They avoid open-source tools forever.'
+        ],
+        correct: 1,
+        explain: 'Exactly. The real meta-skill is building feedback loops: test, verify, ship, refine.',
+        skillTip: 'Keep a personal AI stack: one chat tool, one coding tool, one research workflow, one mini project habit.'
+      }
+    ];
+
+    const trendCards = [
+      {
+        title: 'Workspace agents are the new frontier',
+        body: 'AI is moving from single replies to cloud-running team workflows with permissions, approvals, and shared memory.'
+      },
+      {
+        title: 'Safety is now a practical skill',
+        body: 'If agents can browse, read, or act, prompt-injection defense and permission design become everyday literacy.'
+      },
+      {
+        title: 'Open source keeps getting more practical',
+        body: 'Smaller, deployable models are winning real usage because cost, speed, and flexibility matter.'
+      },
+      {
+        title: 'Workplace AI is embedding everywhere',
+        body: 'Claude in Word and similar tools show the future is AI inside normal apps, not just one giant chatbot tab.'
+      }
+    ];
+
+    const sources = [
+      {
+        title: 'OpenAI — Introducing workspace agents in ChatGPT',
+        note: 'Workspace agents are shared, cloud-running agents for complex workflows with organizational controls.',
+        link: 'https://openai.com/index/introducing-workspace-agents-in-chatgpt/'
+      },
+      {
+        title: 'GitHub Changelog — GPT-5.2 / GPT-5.2-Codex deprecation',
+        note: 'Copilot users are being pushed toward GPT-5.5 and GPT-5.3-Codex, highlighting model migration as a real skill.',
+        link: 'https://github.blog/changelog/2026-05-01-upcoming-deprecation-of-gpt-5-2-and-gpt-5-2-codex/'
+      },
+      {
+        title: 'Hugging Face — State of Open Source, Spring 2026',
+        note: '13M users, 2M+ public models, 500k+ datasets, and a strong shift toward deployable open models and independent builders.',
+        link: 'https://huggingface.co/blog/huggingface/state-of-os-hf-spring-2026'
+      },
+      {
+        title: 'TechRadar — Claude in Word',
+        note: 'Anthropic is pushing Claude into document-heavy enterprise workflows with tracked changes and reviewable edits.',
+        link: 'https://www.techradar.com/pro/anthropic-is-bringing-claudes-ai-power-to-microsoft-word'
+      }
+    ];
+
+    const roleRecommendations = {
+      student: ['Build one tiny AI project each week', 'Learn prompt design + source checking', 'Use AI to explain concepts, then verify them'],
+      founder: ['Map one painful workflow before chasing a startup idea', 'Watch where AI gets embedded into existing tools', 'Learn how to evaluate ROI, not just model quality'],
+      builder: ['Practice agent permission design', 'Learn small-model deployment tradeoffs', 'Get good at evals, logs, and workflow iteration']
+    };
+
+    let selectedRole = 'student';
+    let current = 0;
+    let xp = 0;
+    let streak = 0;
+    let lives = 3;
+    let answered = false;
+    const unlocked = new Set();
+
+    const roleGrid = document.getElementById('roleGrid');
+    const questionTitle = document.getElementById('questionTitle');
+    const questionContext = document.getElementById('questionContext');
+    const answerGrid = document.getElementById('answerGrid');
+    const roundPill = document.getElementById('roundPill');
+    const difficultyPill = document.getElementById('difficultyPill');
+    const progressFill = document.getElementById('progressFill');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const summaryBox = document.getElementById('summaryBox');
+    const badgeList = document.getElementById('badgeList');
+    const trendGrid = document.getElementById('trendGrid');
+    const sourceGrid = document.getElementById('sourceGrid');
+    const xpStat = document.getElementById('xpStat');
+    const streakStat = document.getElementById('streakStat');
+    const levelStat = document.getElementById('levelStat');
+    const livesStat = document.getElementById('livesStat');
+
+    function renderRoles() {
+      roleGrid.innerHTML = '';
+      roles.forEach(role => {
+        const card = document.createElement('button');
+        card.className = 'role-card' + (selectedRole === role.id ? ' active' : '');
+        card.innerHTML = `
+          <div class="role-title">${role.title}</div>
+          <p class="small">${role.note}</p>
+          <div class="skill-pills" style="margin-top: 12px;">${role.rewards.map(r => `<span class="skill-pill">${r}</span>`).join('')}</div>
+        `;
+        card.addEventListener('click', () => {
+          selectedRole = role.id;
+          renderRoles();
+          if (current >= questions.length) showSummary();
+        });
+        roleGrid.appendChild(card);
+      });
+    }
+
+    function renderBadges() {
+      badgeList.innerHTML = '';
+      badges.forEach(badge => {
+        const div = document.createElement('div');
+        const isOn = unlocked.has(badge.id);
+        div.className = 'badge-card ' + (isOn ? 'unlocked' : 'locked');
+        div.innerHTML = `
+          <div class="role-title">${isOn ? '🏆' : '🔒'} ${badge.name}</div>
+          <p class="small">${badge.desc}</p>
+        `;
+        badgeList.appendChild(div);
+      });
+    }
+
+    function renderTrends() {
+      trendGrid.innerHTML = '';
+      trendCards.forEach(card => {
+        const div = document.createElement('div');
+        div.className = 'trend-card';
+        div.innerHTML = `<div class="trend-title">${card.title}</div><p class="small">${card.body}</p>`;
+        trendGrid.appendChild(div);
+      });
+    }
+
+    function renderSources() {
+      sourceGrid.innerHTML = '';
+      sources.forEach(src => {
+        const div = document.createElement('div');
+        div.className = 'source-card';
+        div.innerHTML = `
+          <div class="source-title"><a href="${src.link}" target="_blank" rel="noreferrer">${src.title}</a></div>
+          <p class="small">${src.note}</p>
+        `;
+        sourceGrid.appendChild(div);
+      });
+    }
+
+    function rankFromXp(points) {
+      if (points >= 700) return 'AI Pathfinder';
+      if (points >= 500) return 'Workflow Ranger';
+      if (points >= 280) return 'Trend Hunter';
+      return 'Rookie';
+    }
+
+    function updateStats() {
+      xpStat.textContent = `${xp} XP`;
+      streakStat.textContent = streak;
+      levelStat.textContent = rankFromXp(xp);
+      livesStat.textContent = `${Math.max(lives, 0)} ♥`;
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackBox.className = 'feedback';
+      summaryBox.className = 'summary';
+      summaryBox.innerHTML = '';
+      roundPill.textContent = `Round ${q.round} of ${questions.length}`;
+      difficultyPill.textContent = q.difficulty;
+      progressFill.style.width = `${(current / questions.length) * 100}%`;
+      questionTitle.textContent = q.title;
+      questionContext.textContent = q.context;
+      answerGrid.innerHTML = '';
+      q.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.innerHTML = `<div class="mono">Option ${String.fromCharCode(65 + idx)}</div><div style="margin-top:8px; font-weight: 600; line-height:1.55;">${choice}</div>`;
+        btn.addEventListener('click', () => handleAnswer(idx, btn));
+        answerGrid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(choiceIndex, clickedButton) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      const buttons = [...answerGrid.querySelectorAll('.answer-btn')];
+      const correctButton = buttons[q.correct];
+      if (choiceIndex === q.correct) {
+        clickedButton.classList.add('correct');
+        streak += 1;
+        xp += 100 + (streak - 1) * 20;
+        unlocked.add(q.badge);
+      } else {
+        clickedButton.classList.add('wrong');
+        correctButton.classList.add('correct');
+        lives -= 1;
+        streak = 0;
+        xp = Math.max(0, xp + 25);
+      }
+      updateStats();
+      renderBadges();
+      feedbackBox.className = 'feedback show';
+      feedbackBox.innerHTML = `
+        <strong>${choiceIndex === q.correct ? 'Nice.' : 'Good save.'}</strong>
+        <div style="margin-top: 8px; line-height: 1.6;">${q.explain}</div>
+        <div style="margin-top: 10px;" class="pill">Skill tip: ${q.skillTip}</div>
+      `;
+      nextBtn.disabled = false;
+      if (lives <= 0) {
+        nextBtn.textContent = 'See your learning path';
+      }
+    }
+
+    function showSummary() {
+      progressFill.style.width = '100%';
+      questionTitle.textContent = 'Quest complete';
+      questionContext.textContent = 'You finished the run. Here is the fastest useful path for your role.';
+      answerGrid.innerHTML = '';
+      feedbackBox.className = 'feedback';
+      summaryBox.className = 'summary show';
+      const recs = roleRecommendations[selectedRole];
+      const accuracyBadge = unlocked.size >= 4 ? 'High signal' : unlocked.size >= 2 ? 'Solid start' : 'Needs another run';
+      summaryBox.innerHTML = `
+        <h3 style="margin: 0 0 10px;">Your AI learning loadout</h3>
+        <p class="small" style="margin-top:0;">Status: <strong style="color:#fff">${accuracyBadge}</strong> • Rank: <strong style="color:#fff">${rankFromXp(xp)}</strong></p>
+        <div class="skill-pills">${recs.map(r => `<span class="skill-pill">${r}</span>`).join('')}</div>
+        <p class="small" style="margin-top: 14px;">Best next move: build one tiny workflow, quiz yourself on sources, and learn the AI tools already entering normal software — not just the headlines.</p>
+      `;
+      nextBtn.disabled = true;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (lives <= 0 || current === questions.length - 1) {
+        current = questions.length;
+        showSummary();
+        return;
+      }
+      current += 1;
+      renderQuestion();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      current = 0;
+      xp = 0;
+      streak = 0;
+      lives = 3;
+      unlocked.clear();
+      nextBtn.textContent = 'Next challenge';
+      updateStats();
+      renderBadges();
+      renderQuestion();
+    });
+
+    renderRoles();
+    renderBadges();
+    renderTrends();
+    renderSources();
+    updateStats();
+    renderQuestion();
+  </script>
+</body>
+</html>
